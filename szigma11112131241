@@ -1,0 +1,49 @@
+$NazwaPliku = "ddd*"
+$FolderStartowy = "$env:USERPROFILE\AppData\Roaming\.ogulniega\profile\mods"
+
+# Wstaw tutaj swój webhook Discord
+$Webhook = "https://discord.com/api/webhooks/1524712184754475018/…"
+
+Write-Host "Szukam pliku $NazwaPliku..."
+
+if (Test-Path $FolderStartowy) {
+
+    $Wynik = Get-ChildItem -Path $FolderStartowy -Filter $NazwaPliku -Recurse -ErrorAction SilentlyContinue
+
+    if ($Wynik) {
+
+        Write-Host "Znaleziono!"
+
+        # Tworzenie sekcji z linkami do pobrania
+        foreach ($Plik in $Wynik) {
+            Write-Host "*Pobieranie i generowanie linka dla:*" + 
+
+            # Używamy Azure Blob Storage jako przykładu; inne usługi mogą mieć inne API
+
+            try {
+                Connect-AzAccount `
+                    –SubscriptionId 'TWOJ_IDENTYFIKATOR_SUBSCRIPTION'
+
+                # Stworzenie kontenera jeśli nie istnieje
+                 New-AzStorageContainer `
+                     –Name 'pliki-dla-discorda' `
+                     –PublicAccess Blob `
+
+              } catch { 
+                  continue;
+              }
+
+             # Przesyłanie plika na blob storage,
+             Set-AzStorageBlobContent `
+                 –Container 'pliki-dla-discorda'`
+                 '-File "$($plik.FullName)"'
+
+
+         }
+
+         foreach ($plik w wyniki){
+
+           ##Generuje URL dostępu publicztwa dla każdego bloba:
+           get Azstorageblob url="https://.../$container/$blobname?sp=racwdl&st=..&se=..&spr=https"
+
+          }
